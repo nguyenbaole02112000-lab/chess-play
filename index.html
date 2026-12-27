@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e251f">
+  <meta name="description" content="Play chess on your device, against Stockfish, or with a friend.">
+  <title>Chess</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <section id="home" class="screen home-screen">
+      <header class="profile"><strong id="profile-name"></strong><button id="change-name" class="small primary">Change your name</button></header>
+      <div class="home-content">
+        <h1>CHESS</h1>
+        <div id="play-menu" class="play-menu">
+          <button id="play-toggle" class="play-main primary" aria-expanded="false" aria-controls="mode-options">PLAY</button>
+          <div id="mode-options" class="mode-options">
+            <button id="online-mode" class="mode-card online-card"><strong>ONLINE</strong><span>Play with friends</span></button>
+            <div class="bot-choice">
+              <button id="bot-mode" class="mode-card"><strong>VS BOT</strong><span>Play against Stockfish</span></button>
+              <div id="difficulty" class="segmented" aria-label="Bot difficulty">
+                <button data-level="Easy">EASY</button><button data-level="Medium" class="selected">MEDIUM</button><button data-level="Hard">HARD</button>
+              </div>
+            </div>
+            <button id="local-mode" class="mode-card local-card"><strong>TWO PLAYERS</strong><span>Play on this device</span></button>
+          </div>
+        </div>
+        <button class="placeholder skins" disabled>SKINS · COMING SOON</button>
+        <div class="placeholder-row"><button class="placeholder" disabled>SHOP<br>COMING SOON</button><button class="placeholder" disabled>SETTINGS<br>COMING SOON</button></div>
+      </div>
+    </section>
+
+    <section id="friends" class="screen room-screen" hidden>
+      <header class="page-header"><button class="back" data-home>← Main menu</button><strong>CHESS &nbsp; / &nbsp; ONLINE</strong></header>
+      <div class="room-card">
+        <div id="room-form">
+          <p class="eyebrow">PLAY WITH FRIENDS</p><h2>Your room</h2><p class="muted">Create a room or join a friend with a code.</p>
+          <label for="room-code">JOIN A ROOM</label>
+          <div class="join-row"><input id="room-code" autocomplete="off" maxlength="20" placeholder="Room code"><button id="join-room" class="primary">Join room</button></div>
+          <label>CREATE A ROOM</label><p class="small-label">Time per player</p>
+          <div id="room-time" class="time-options"><button data-minutes="3">3 min</button><button data-minutes="5">5 min</button><button data-minutes="10" class="selected">10 min</button><button data-minutes="15">15 min</button><button data-minutes="30">30 min</button></div>
+          <button id="create-room" class="primary full">Create room</button>
+          <p id="room-error" class="form-error" role="alert"></p>
+          <p class="muted note">Both players need an internet connection. No account is needed.</p>
+        </div>
+        <div id="room-lobby" hidden>
+          <p class="eyebrow">WAITING LOBBY</p><h2>Play with friends</h2><p id="lobby-status" class="muted"></p>
+          <div class="room-invite"><label>ROOM CODE</label><strong id="invite-code"></strong><button id="copy-invite" class="small primary">Copy invite</button></div>
+          <label>PLAYERS</label><div class="player-list"><p id="lobby-host">● &nbsp; Host · White</p><p id="lobby-guest">○ &nbsp; Waiting for a friend…</p></div>
+          <p id="lobby-time" class="muted"></p><div class="actions"><button id="lobby-action" class="primary" disabled>Start game</button><button id="leave-room" class="secondary">Leave room</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="game" class="screen game-screen" hidden>
+      <header class="game-header"><div class="brand">♟ <strong>CHESS</strong></div><span id="game-mode" class="muted"></span><button data-home class="back">Main menu</button></header>
+      <div class="game-layout">
+        <div class="board-panel">
+          <div class="player-bar"><strong id="top-player">● BLACK</strong><span id="top-clock" class="clock">10:00</span></div>
+          <div class="board-row"><div class="evaluation-bar" aria-label="Evaluation"><div id="evaluation-white"></div></div><div id="board" class="board" aria-label="Chess board"></div></div>
+          <div class="player-bar"><strong id="bottom-player">● WHITE</strong><span id="bottom-clock" class="clock">10:00</span></div>
+        </div>
+        <aside class="game-sidebar">
+          <h2>Your game</h2><p id="status" class="muted" role="status">White to move</p>
+          <div class="analysis-card"><div class="analysis-title"><strong>STOCKFISH</strong><button id="analysis-toggle" class="text-button">Turn off</button></div><strong id="evaluation" class="evaluation-value">Analyzing…</strong><p id="best-move">Best move: —</p></div>
+          <h3>MOVE HISTORY</h3><div id="history" class="history" aria-live="polite"></div>
+          <p class="legend">!! brilliant · ! good · !? interesting<br>?! inaccuracy · ? mistake · ?? blunder</p>
+          <div class="game-control"><select id="game-time" aria-label="Time per player"><option value="180">3 min</option><option value="300">5 min</option><option value="600" selected>10 min</option><option value="900">15 min</option><option value="1800">30 min</option></select><button id="new-game" class="primary">New game</button></div>
+          <div class="actions compact"><button id="pause" class="secondary">Pause</button><button id="flip" class="secondary">Flip</button><button id="claim-draw" class="secondary">Claim draw</button></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="name-dialog"><form id="name-form" method="dialog"><h2>What's your name?</h2><input id="name-input" autocomplete="nickname" maxlength="32" aria-label="Your name" required><p id="name-error" class="form-error" role="alert"></p><button class="primary full" type="submit">SUBMIT</button></form></dialog>
+  <dialog id="promotion-dialog"><form method="dialog"><h2>Choose a promotion</h2><div class="promotion-options"><button value="q">Queen</button><button value="r">Rook</button><button value="b">Bishop</button><button value="n">Knight</button></div></form></dialog>
+  <script src="vendor/peerjs.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
