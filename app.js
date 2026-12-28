@@ -1,4 +1,5 @@
 import { Chess } from './vendor/chess.js';
+import { describeResult } from './results.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -21,6 +22,8 @@ let started = false;
 let paused = false;
 let finished = false;
 let resultText = '';
+let resultProcessed = false;
+let playerStats = {win:0,lose:0,draw:0};
 let analysisEnabled = true;
 let generation = 0;
 let pendingMove = false;
@@ -112,6 +115,7 @@ function readName() {
   // Lấy tên đã lưu trên thiết bị và yêu cầu nhập nếu chưa có.
   try { playerName = (localStorage.getItem('chess.playerName') || '').trim(); } catch { playerName = ''; }
   $('#profile-name').textContent = playerName;
+  loadStats();
   if (!playerName) openName();
 }
 
@@ -133,7 +137,47 @@ function setName(event) {
   catch { $('#name-error').textContent = 'Could not save your name on this device.'; return; }
   playerName = name;
   $('#profile-name').textContent = name;
+  loadStats();
   $('#name-dialog').close();
+}
+
+function loadStats() {
+  // Đọc thống kê của tên hiện tại từ trình duyệt trên thiết bị này.
+  playerStats = {win:0,lose:0,draw:0};
+  if (playerName) {
+    try {
+      const stored = JSON.parse(localStorage.getItem(`chess.stats.v1:${playerName}`) || '{}');
+      for (const key of Object.keys(playerStats)) if (Number.isSafeInteger(stored[key]) && stored[key] >= 0) playerStats[key] = stored[key];
+    } catch { /* Dữ liệu cũ hoặc bộ nhớ không khả dụng thì dùng số mặc định. */ }
+  }
+  renderStats();
+}
+
+function renderStats() {
+  // Cập nhật số thắng, thua và hòa ở góc màn hình chính.
+  $('#wins-count').textContent = String(playerStats.win);
+  $('#losses-count').textContent = String(playerStats.lose);
+  $('#draws-count').textContent = String(playerStats.draw);
+}
+
+function showResult() {
+  // Hiện kết quả và lưu thống kê một lần cho ván có kết quả rõ ràng.
+  if (!finished || resultProcessed) return;
+  const result = describeResult(resultText, mode, myColor);
+  if (!result) return;
+  resultProcessed = true;
+  if (mode !== 'local' && ['win','lose','draw'].includes(result.kind)) {
+    loadStats();
+    playerStats[result.kind]++;
+    try { localStorage.setItem(`chess.stats.v1:${playerName}`, JSON.stringify(playerStats)); } catch { /* Ván vẫn kết thúc nếu không lưu được. */ }
+    renderStats();
+  }
+  const dialog = $('#result-dialog');
+  dialog.dataset.result = result.kind;
+  $('#result-title').textContent = result.title;
+  $('#result-message').textContent = result.message;
+  $('#result-again').hidden = mode === 'online';
+  if (!dialog.open) dialog.showModal();
 }
 
 function keyFor(board) {
@@ -173,7 +217,8 @@ function resetBoard(seconds = 600) {
   generation++;
   game = new Chess(); records = []; positions = new Map(); updatePositionCount();
   clock = {w:seconds,b:seconds}; lastTick = performance.now();
-  started = false; paused = false; finished = false; resultText = ''; selected = null; pendingMove = false; deferredBot = null;
+  started = false; paused = false; finished = false; resultText = ''; resultProcessed = false; selected = null; pendingMove = false; deferredBot = null;
+  if ($('#result-dialog').open) $('#result-dialog').close();
   $('#pause').textContent = 'Pause';
   $('#evaluation').textContent = analysisEnabled ? 'Analyzing…' : 'Analysis is off';
   $('#best-move').textContent = analysisEnabled ? 'Best move: —' : 'Stockfish is off';
@@ -247,6 +292,7 @@ function updateStatus() {
   else if (mode === 'online') $('#status').textContent = (game.turn() === myColor ? 'Your turn' : "Friend's turn") + (game.isCheck() ? ' · Check!' : '');
   else if (mode === 'bot' && game.turn() === 'b') $('#status').textContent = 'Stockfish is thinking…';
   else $('#status').textContent = `${game.turn() === 'w' ? 'White' : 'Black'} ${game.isCheck() ? 'is in check' : 'to move'}`;
+  if (finished) showResult();
 }
 
 async function selectSquare(square) {
@@ -593,6 +639,10 @@ function initialize() {
   $('#pause').addEventListener('click',togglePause);
   $('#flip').addEventListener('click',()=>{flipped=!flipped; $('#evaluation-white').style.bottom=flipped?'auto':'0'; $('#evaluation-white').style.top=flipped?'0':'auto'; render();});
   $('#claim-draw').addEventListener('click',claimDraw);
+  $('#result-board').addEventListener('click',()=>$('#result-dialog').close());
+  $('#result-home').addEventListener('click',()=>{ $('#result-dialog').close(); returnHome(); });
+  $('#result-again').addEventListener('click',()=>{ $('#result-dialog').close(); resetBoard(Number($('#game-time').value)); });
+  window.addEventListener('storage', event=>{if(event.key===`chess.stats.v1:${playerName}`) loadStats();});
   window.addEventListener('beforeunload',()=>{if(connection) connection.close(); if(peer) peer.destroy();});
   setMenuOpen(false); readName(); setInterval(updateClock,100);
   const invited=new URL(location.href).searchParams.get('room');

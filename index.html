@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#1e251f">
   <meta name="description" content="Play chess on your device, against Stockfish, or with a friend.">
   <title>Chess</title>
-  <link rel="stylesheet" href="style.css?v=20261228-2">
+  <link rel="stylesheet" href="style.css?v=20261228-3">
 </head>
 <body>
   <main id="app">
     <section id="home" class="screen home-screen">
-      <header class="profile"><strong id="profile-name"></strong><button id="change-name" class="small primary">Change your name</button></header>
+      <header class="profile"><strong id="profile-name"></strong><button id="change-name" class="small primary">Change your name</button><div class="profile-stats" aria-label="Your record"><span><b id="wins-count">0</b> WINS</span><span><b id="losses-count">0</b> LOSSES</span><span><b id="draws-count">0</b> DRAWS</span></div></header>
       <div class="home-content">
         <h1>CHESS</h1>
         <div id="play-menu" class="play-menu">
@@ -76,7 +76,8 @@
 
   <dialog id="name-dialog"><form id="name-form" method="dialog"><h2>What's your name?</h2><input id="name-input" autocomplete="nickname" maxlength="32" aria-label="Your name" required><p id="name-error" class="form-error" role="alert"></p><button class="primary full" type="submit">SUBMIT</button></form></dialog>
   <dialog id="promotion-dialog"><form method="dialog"><h2>Choose a promotion</h2><div class="promotion-options"><button value="q">Queen</button><button value="r">Rook</button><button value="b">Bishop</button><button value="n">Knight</button></div></form></dialog>
+  <dialog id="result-dialog" aria-labelledby="result-title"><h2 id="result-title">GAME OVER</h2><p id="result-message" class="muted"></p><div class="result-actions"><button id="result-board" class="secondary">View board</button><button id="result-again" class="primary">Play again</button><button id="result-home" class="secondary">Main menu</button></div></dialog>
   <script src="vendor/peerjs.min.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=20261228-3"></script>
 </body>
 </html>
