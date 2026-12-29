@@ -18,8 +18,9 @@ test('mistake frequency falls from easy to medium to hard', () => {
   const random = value => { const values = [value, 0.2]; return () => values.shift(); };
   assert.ok(chooseImperfectMove(board, 'Easy', random(0.6)));
   assert.equal(chooseImperfectMove(board, 'Medium', random(0.6)), null);
-  assert.ok(chooseImperfectMove(board, 'Medium', random(0.2)));
-  assert.equal(chooseImperfectMove(board, 'Hard', random(0.2)), null);
+  assert.ok(chooseImperfectMove(board, 'Medium', random(0.15)));
+  assert.equal(chooseImperfectMove(board, 'Hard', random(0.15)), null);
+  assert.equal(chooseImperfectMove(board, 'Medium', random(0.2)), null);
   assert.equal(chooseImperfectMove(board, 'Easy', random(0.9)), null);
 });
 

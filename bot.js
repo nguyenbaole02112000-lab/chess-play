@@ -1,4 +1,4 @@
-const mistakeRates = {Easy:0.85, Medium:0.4, Hard:0.1};
+const mistakeRates = {Easy:0.85, Medium:0.2, Hard:0.1};
 
 export function chooseImperfectMove(board, difficulty, random = Math.random) {
   // Chọn nước hợp lệ ngẫu nhiên với tần suất giảm dần từ Easy đến Hard.
