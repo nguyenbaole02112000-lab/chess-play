@@ -1,5 +1,6 @@
 import { Chess } from './vendor/chess.js';
 import { describeResult } from './results.js';
+import { chooseEasyMove } from './bot.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -402,11 +403,13 @@ function analyzePosition() {
 }
 
 function requestBot() {
-  // Đề nghị Stockfish chơi quân đen theo độ khó đã chọn.
+  // Easy thường chọn nước hợp lệ ngẫu nhiên; các mức khác dùng Stockfish.
   if (!engine) { $('#status').textContent = 'Stockfish unavailable'; return; }
   const expected = generation, fen = game.fen();
   pendingMove = true;
-  engine.analyze(fen, levels[difficulty], true).then(({move}) => {
+  const easyMove = difficulty === 'Easy' ? chooseEasyMove(game) : null;
+  const choice = easyMove ? Promise.resolve({move:easyMove}) : engine.analyze(fen, levels[difficulty], true);
+  choice.then(({move}) => {
     if (expected !== generation || mode !== 'bot' || game.fen() !== fen || finished) return;
     if (paused) { deferredBot = {expected, fen, move}; return; }
     pendingMove = false;
