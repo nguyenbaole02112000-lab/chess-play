@@ -1,11 +1,11 @@
 import { Chess } from './vendor/chess.js';
 import { describeResult } from './results.js';
-import { chooseEasyMove } from './bot.js';
+import { chooseImperfectMove } from './bot.js?v=20261229-3';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const screens = {home: $('#home'), friends: $('#friends'), game: $('#game')};
-const levels = {Easy: 0, Medium: 8, Hard: 20};
+const levels = {Easy: 0, Medium: 2, Hard: 8};
 const values = {p:1,n:3,b:3,r:5,q:9,k:0};
 const pieceNames = {p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
 let playerName = '';
@@ -403,12 +403,12 @@ function analyzePosition() {
 }
 
 function requestBot() {
-  // Easy thường chọn nước hợp lệ ngẫu nhiên; các mức khác dùng Stockfish.
+  // Mỗi mức thỉnh thoảng chọn nước ngẫu nhiên, còn lại dùng Stockfish.
   if (!engine) { $('#status').textContent = 'Stockfish unavailable'; return; }
   const expected = generation, fen = game.fen();
   pendingMove = true;
-  const easyMove = difficulty === 'Easy' ? chooseEasyMove(game) : null;
-  const choice = easyMove ? Promise.resolve({move:easyMove}) : engine.analyze(fen, levels[difficulty], true);
+  const imperfectMove = chooseImperfectMove(game, difficulty);
+  const choice = imperfectMove ? Promise.resolve({move:imperfectMove}) : engine.analyze(fen, levels[difficulty], true);
   choice.then(({move}) => {
     if (expected !== generation || mode !== 'bot' || game.fen() !== fen || finished) return;
     if (paused) { deferredBot = {expected, fen, move}; return; }

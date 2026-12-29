@@ -6,4 +6,4 @@ To play with a friend, choose **Play → Online**, create a room, and share the 
 
 Stockfish analysis and move annotations are approximate and can be turned off. See [THIRD_PARTY.md](THIRD_PARTY.md) for third-party licenses.
 
-In **Easy** mode, the bot often chooses a random legal move so that it makes beginner-friendly mistakes. The analysis panel remains independent of the bot difficulty.
+The bot sometimes chooses a random legal move to make mistakes: often on **Easy**, less on **Medium**, and rarely on **Hard**. The analysis panel remains independent of the bot difficulty.
