@@ -57,9 +57,9 @@ input,select { color:var(--text); background:#1d2820; border:1px solid #526551; 
 .room-invite label { margin:0 0 5px; }.room-invite strong { font-size:1.3rem; letter-spacing:.1em; margin-right:15px; }.player-list p { margin:6px 0; }
 .actions { display:flex; gap:8px; }.actions>* { flex:1; }.actions.compact button { padding:10px 5px; font-size:.8rem; }
 .game-screen { background:#302e2b; padding-bottom:24px; }.game-header { padding-top:16px; padding-bottom:12px; }.brand { font-size:1.4rem; }.game-header .back { margin-left:auto; }
-.game-layout { display:grid; grid-template-columns:minmax(0,740px) 320px; gap:22px; max-width:1140px; margin:auto; padding:0 24px; }
-.board-panel { min-width:0; }.player-bar { display:flex; justify-content:space-between; align-items:center; padding:7px 0 7px 43px; }
-.clock { min-width:112px; text-align:center; padding:4px 10px; background:#3a3935; border-radius:4px; font:700 1.7rem Consolas,monospace; }.clock.active { background:var(--green); color:#172419; }
+.game-layout { display:grid; grid-template-columns:minmax(0,min(740px,calc(100dvh - 180px))) minmax(280px,320px); justify-content:center; gap:22px; max-width:1140px; margin:auto; padding:0 24px; }
+.board-panel { min-width:0; }.player-bar { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 0 7px 43px; }.player-bar strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.clock { flex:none; min-width:112px; text-align:center; padding:4px 10px; background:#3a3935; border-radius:4px; font:700 1.7rem Consolas,monospace; }.clock.active { background:var(--green); color:#172419; }
 .board-row { display:flex; gap:8px; }.evaluation-bar { position:relative; width:28px; flex:none; background:#242421; overflow:hidden; }.evaluation-bar>div { position:absolute; left:0; right:0; bottom:0; height:50%; background:#f2f2ee; transition:height .3s; }
 .board { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(8,minmax(0,1fr)); flex:1 1 0; min-width:0; width:100%; aspect-ratio:1; user-select:none; }
 .square { position:relative; display:grid; place-items:center; padding:0; border-radius:0; min-width:0; min-height:0; }.square.light { background:#eeeed2; }.square.dark { background:#769656; }.square.last.light { background:#cdd26a; }.square.last.dark { background:#aaa23a; }.square.selected { background:#f6f669 !important; }.square.check { background:#d85b51 !important; }

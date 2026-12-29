@@ -33,6 +33,7 @@ let connection = null;
 let roomCode = '';
 let isHost = false;
 let guestReady = false;
+let opponentName = '';
 let roomGeneration = 0;
 let menuPinned = false;
 let hoverTimer = null;
@@ -238,6 +239,15 @@ function startGame(kind, seconds = Number($('#game-time').value)) {
   showScreen('game'); resetBoard(seconds);
 }
 
+function playerLabel(side) {
+  // Hiển thị tên người chơi cùng màu quân, phù hợp với từng chế độ.
+  const color = side === 'w' ? 'WHITE' : 'BLACK';
+  let name = '';
+  if (mode === 'bot') name = side === 'w' ? playerName : 'Stockfish';
+  else if (mode === 'online') name = side === myColor ? playerName : opponentName;
+  return name ? `● ${name} · ${color}` : `● ${color}`;
+}
+
 function render() {
   // Vẽ 64 ô, quân cờ, tọa độ và các nước hợp lệ trên bàn cờ.
   const board = $('#board');
@@ -266,8 +276,9 @@ function render() {
     button.addEventListener('click', () => selectSquare(square)); board.append(button);
   }
   const top = flipped ? 'w' : 'b', bottom = flipped ? 'b' : 'w';
-  $('#top-player').textContent = `● ${top === 'w' ? 'WHITE' : 'BLACK'}`;
-  $('#bottom-player').textContent = `● ${bottom === 'w' ? 'WHITE' : 'BLACK'}`;
+  $('#top-player').textContent = playerLabel(top);
+  $('#bottom-player').textContent = playerLabel(bottom);
+  $('#top-player').title = playerLabel(top); $('#bottom-player').title = playerLabel(bottom);
   renderClock(top, $('#top-clock')); renderClock(bottom, $('#bottom-clock'));
   const lines=[];
   for (let i=0;i<records.length;i+=2) {
@@ -470,7 +481,7 @@ function leaveRoom() {
   roomGeneration++;
   if (connection) connection.close();
   if (peer) peer.destroy();
-  connection=null; peer=null; roomCode=''; guestReady=false; isHost=false; pendingMove=false;
+  connection=null; peer=null; roomCode=''; guestReady=false; opponentName=''; isHost=false; pendingMove=false;
   $('#room-lobby').hidden=true; $('#room-form').hidden=false;
   $('#room-error').textContent=''; $('#join-room').disabled=false; $('#create-room').disabled=false;
 }
@@ -481,9 +492,9 @@ function showLobby() {
   $('#invite-code').textContent=roomCode;
   $('#copy-invite').hidden=!isHost;
   $('#lobby-time').textContent=`Time control: ${roomMinutes} min per player`;
-  $('#lobby-host').textContent=`●  Host · White`;
-  $('#lobby-guest').textContent=connection?.open ? `●  Friend · Black · ${guestReady?'Ready':'Not ready'}` : '○  Waiting for a friend…';
-  $('#lobby-status').textContent=isHost ? (guestReady ? 'Your friend is ready. Start when you are.' : connection?.open ? 'Waiting for your friend to get ready…' : 'Share the invite with your friend.') : (guestReady ? 'Waiting for the host to start…' : 'Let the host know when you are ready.');
+  $('#lobby-host').textContent=`●  ${isHost ? playerName : opponentName || 'Host'} · White`;
+  $('#lobby-guest').textContent=connection?.open ? `●  ${isHost ? opponentName || 'Friend' : playerName} · Black · ${guestReady?'Ready':'Not ready'}` : '○  Waiting for a friend…';
+  $('#lobby-status').textContent=isHost ? (guestReady ? 'Your friend is ready. Start when you are.' : connection?.open ? 'Waiting for your friend to get ready…' : 'Share the room code with your friend.') : (guestReady ? 'Waiting for the host to start…' : 'Let the host know when you are ready.');
   $('#lobby-action').textContent=isHost ? 'Start game' : guestReady ? 'Cancel ready' : 'Ready';
   $('#lobby-action').disabled=isHost ? !connection?.open || !guestReady : !connection?.open;
 }
@@ -530,13 +541,13 @@ function attachConnection(channel, expected) {
     guestReady=false;
     if (!isHost) sendPeer({type:'hello',name:playerName});
     showLobby();
-    if (isHost) sendPeer({type:'lobby',minutes:roomMinutes,ready:false});
+    if (isHost) sendPeer({type:'lobby',minutes:roomMinutes,ready:false,name:playerName});
   });
   channel.on('data', (message) => {
     if (expected!==roomGeneration || !message || typeof message!=='object') return;
-    if (message.type==='hello' && isHost) sendPeer({type:'lobby',minutes:roomMinutes,ready:guestReady});
-    else if (message.type==='lobby' && !isHost) { roomMinutes=message.minutes; guestReady=Boolean(message.ready); showLobby(); }
-    else if (message.type==='ready' && isHost && screens.game.hidden) { guestReady=Boolean(message.ready); showLobby(); sendPeer({type:'lobby',minutes:roomMinutes,ready:guestReady}); }
+    if (message.type==='hello' && isHost) { opponentName=typeof message.name==='string' ? message.name.trim().slice(0,32) : ''; showLobby(); sendPeer({type:'lobby',minutes:roomMinutes,ready:guestReady,name:playerName}); }
+    else if (message.type==='lobby' && !isHost) { roomMinutes=message.minutes; guestReady=Boolean(message.ready); opponentName=typeof message.name==='string' ? message.name.trim().slice(0,32) : opponentName; showLobby(); }
+    else if (message.type==='ready' && isHost && screens.game.hidden) { guestReady=Boolean(message.ready); showLobby(); sendPeer({type:'lobby',minutes:roomMinutes,ready:guestReady,name:playerName}); }
     else if (message.type==='start' && !isHost) { roomMinutes=message.minutes; startGame('online',roomMinutes*60); }
     else if (message.type==='move' && isHost && mode==='online' && game.turn()==='b' && !finished) { if (commitMove(message.move)) sendState(); else sendPeer({type:'notice',text:'Move not accepted.'}); }
     else if (message.type==='claim_draw' && isHost && mode==='online' && game.turn()==='b' && !finished) { if (canClaimDraw()) { finished=true; resultText='Draw claimed'; updateStatus(); render(); sendState(); } else sendPeer({type:'notice',text:'A draw cannot be claimed yet.'}); }
@@ -545,7 +556,7 @@ function attachConnection(channel, expected) {
   });
   channel.on('close', () => {
     if (expected!==roomGeneration) return;
-    connection=null; guestReady=false; pendingMove=false;
+    connection=null; guestReady=false; opponentName=''; pendingMove=false;
     if (!screens.game.hidden && mode==='online') { finished=true; resultText='Your friend disconnected.'; updateStatus(); render(); }
     else if (isHost) showLobby();
     else { leaveRoom(); $('#room-error').textContent='The host left the room.'; }
@@ -630,9 +641,9 @@ function initialize() {
     } else { guestReady=!guestReady; sendPeer({type:'ready',ready:guestReady}); showLobby(); }
   });
   $('#copy-invite').addEventListener('click',async()=>{
-    const url=new URL(location.href); url.search=''; url.searchParams.set('room',roomCode);
-    try { await navigator.clipboard.writeText(url.href); $('#lobby-status').textContent='Invite link copied. Send it to your friend.'; }
-    catch { window.prompt('Copy this invite link:',url.href); }
+    // Chỉ sao chép mã phòng để người khác dán vào ô Join a room.
+    try { await navigator.clipboard.writeText(roomCode); $('#lobby-status').textContent='Room code copied. Send it to your friend.'; }
+    catch { window.prompt('Copy this room code:',roomCode); }
   });
   $('#analysis-toggle').addEventListener('click',toggleAnalysis);
   $('#new-game').addEventListener('click',()=>{if(mode!=='online') resetBoard(Number($('#game-time').value));});

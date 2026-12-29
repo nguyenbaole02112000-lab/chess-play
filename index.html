@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1e251f">
   <meta name="description" content="Play chess on your device, against Stockfish, or with a friend.">
   <title>Chess</title>
-  <link rel="stylesheet" href="style.css?v=20261228-3">
+  <link rel="stylesheet" href="style.css?v=20261229-1">
 </head>
 <body>
   <main id="app">
@@ -47,7 +47,7 @@
         </div>
         <div id="room-lobby" hidden>
           <p class="eyebrow">WAITING LOBBY</p><h2>Play with friends</h2><p id="lobby-status" class="muted"></p>
-          <div class="room-invite"><label>ROOM CODE</label><strong id="invite-code"></strong><button id="copy-invite" class="small primary">Copy invite</button></div>
+          <div class="room-invite"><label>ROOM CODE</label><strong id="invite-code"></strong><button id="copy-invite" class="small primary">Copy code</button></div>
           <label>PLAYERS</label><div class="player-list"><p id="lobby-host">● &nbsp; Host · White</p><p id="lobby-guest">○ &nbsp; Waiting for a friend…</p></div>
           <p id="lobby-time" class="muted"></p><div class="actions"><button id="lobby-action" class="primary" disabled>Start game</button><button id="leave-room" class="secondary">Leave room</button></div>
         </div>
@@ -78,6 +78,6 @@
   <dialog id="promotion-dialog"><form method="dialog"><h2>Choose a promotion</h2><div class="promotion-options"><button value="q">Queen</button><button value="r">Rook</button><button value="b">Bishop</button><button value="n">Knight</button></div></form></dialog>
   <dialog id="result-dialog" aria-labelledby="result-title"><h2 id="result-title">GAME OVER</h2><p id="result-message" class="muted"></p><div class="result-actions"><button id="result-board" class="secondary">View board</button><button id="result-again" class="primary">Play again</button><button id="result-home" class="secondary">Main menu</button></div></dialog>
   <script src="vendor/peerjs.min.js"></script>
-  <script type="module" src="app.js?v=20261228-3"></script>
+  <script type="module" src="app.js?v=20261229-1"></script>
 </body>
 </html>
